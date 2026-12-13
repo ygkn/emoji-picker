@@ -9,6 +9,7 @@ declare module 'emoji-datasource/emoji.json' {
     texts: string[] | null;
     category: string;
     subcategory: string;
+    sort_order: number;
   };
   const emoji: Emoji[];
   export = emoji;
