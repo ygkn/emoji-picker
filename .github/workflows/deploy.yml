@@ -24,10 +24,10 @@ jobs:
           submodules: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
-          cache: yarn
-      - run: yarn install --frozen-lockfile
-      - run: yarn run code-check
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run code-check
       - name: Deploy
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:

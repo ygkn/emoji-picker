@@ -9,7 +9,7 @@
     "lint": "biome ci .",
     "fix": "biome check --write .",
     "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "code-check": "yarn run lint && yarn run type-check && vitest run && yarn run build"
+    "code-check": "npm run lint && npm run type-check && vitest run && npm run build"
   },
   "dependencies": {
     "daisyui": "5.8.3",

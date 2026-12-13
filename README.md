@@ -19,35 +19,35 @@
 - Copy emoji as image
   - available formats: PNG, SVG
   - You can paste the image to your PowerPoint or Google Slides presentation, Figma design, and so on
-- (Comming soon) Offline support
+- Installable as a PWA; copying as text works offline
 
 ## 🚀 Development
 
 ### Requirements
 
-- **Node.js** - 16.x
-- **Yarn** - 1.x
+- **Node.js** - the version in [`.node-version`](.node-version) (npm is bundled)
 
 ### Installation
 
-This repository has some submodules. So you should use `--recursive` option when cloning or run ` git submodule update --init --recursive --recommend-shallow --depth 1 ` after cloning.
+This repository uses git submodules for emoji images. Clone with `--recursive`, or run `git submodule update --init --depth 1` after cloning.
 
 ```sh
 git clone --recursive https://github.com/ygkn/emoji-picker.git
-
-## or run
-# git submodule update --init --recursive --recommend-shallow --depth 1
-## after cloning
-
 cd emoji-picker
+npm ci
 ```
 
-Then, run `yarn install` to install dependencies.
+### Scripts
 
-### Run
+| Command              | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `npm run dev`        | Start the dev server                             |
+| `npm test`           | Run tests in watch mode                          |
+| `npm run fix`        | Format and auto-fix lint issues (Biome)          |
+| `npm run code-check` | Everything CI runs: lint, type-check, test, build |
 
-```sh
-yarn dev
-```
+### Maintenance
 
-see [package.json](package.json) for more details.
+- Dependencies and the emoji image submodules are updated by [Renovate](renovate.json) every Monday morning (JST).
+  Non-major updates are batched into one PR and merged automatically once CI passes; major updates get their own PR for review.
+- `main` is deployed to GitHub Pages by the [deploy workflow](.github/workflows/deploy.yml). Pull requests are never deployed.
