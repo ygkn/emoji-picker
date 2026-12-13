@@ -8,7 +8,7 @@
     "test": "vitest",
     "lint": "biome ci .",
     "fix": "biome check --write .",
-    "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p tsconfig.node.json",
     "code-check": "npm run lint && npm run type-check && vitest run && npm run build"
   },
   "dependencies": {
@@ -20,11 +20,15 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.2",

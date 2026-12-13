@@ -8,3 +8,10 @@ body,
 #root {
   min-height: 100%;
 }
+
+/* Keep keyboard focus clear of the sticky search bar (WCAG 2.4.11). */
+@media (width >= 40rem) {
+  html {
+    scroll-padding-top: 12rem;
+  }
+}
