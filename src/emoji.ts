@@ -1,13 +1,20 @@
 import emojiJson, { type Emoji } from 'emoji-datasource/emoji.json';
 
-export type EmojiSource = 'unicode' | 'twemoji' | 'noto';
-export type ImageType = 'svg' | 'png';
+import {
+  type ImageSource,
+  type ImageType,
+  imageCandidates,
+} from './emoji-image';
+
+export type { ImageType };
+export type EmojiSource = 'unicode' | ImageSource;
 
 export class ImageNotFoundError extends Error {
-  constructor(unified: string, source: EmojiSource, type: ImageType) {
+  constructor(unified: string, source: ImageSource, type: ImageType) {
     super(
       `Image not found for emoji: ${display(unified)} from ${source} ${type}`,
     );
+    this.name = 'ImageNotFoundError';
   }
 }
 
@@ -50,65 +57,53 @@ export const randomEmoji = (): Emoji => {
   return emoji;
 };
 
+const fetchImage = async (
+  unified: Emoji['unified'],
+  source: ImageSource,
+  type: ImageType,
+): Promise<Blob> => {
+  for (const path of imageCandidates(unified, source, type)) {
+    const response = await fetch(path);
+    // Dev servers answer unknown paths with index.html, so check the type.
+    if (
+      response.ok &&
+      response.headers.get('content-type')?.startsWith('image/')
+    ) {
+      const blob = await response.blob();
+      // SVG is copied as markup so it can be pasted into design tools.
+      return type === 'svg'
+        ? new Blob([await blob.text()], { type: 'text/plain' })
+        : blob;
+    }
+  }
+  throw new ImageNotFoundError(unified, source, type);
+};
+
+/**
+ * Copies an emoji as text, SVG markup or a PNG image.
+ *
+ * The ClipboardItem is created synchronously with a Promise so that Safari,
+ * which requires clipboard writes to start inside the user gesture, accepts
+ * it even though the image is fetched afterwards.
+ */
 export const copyEmoji = async (
   unified: Emoji['unified'],
-  emojiSource: EmojiSource,
-  imageType: ImageType,
-) => {
-  if (emojiSource === 'unicode') {
+  source: EmojiSource,
+  type: ImageType,
+): Promise<void> => {
+  if (source === 'unicode') {
     await navigator.clipboard.writeText(display(unified));
+    return;
   }
-  if (emojiSource === 'twemoji') {
-    if (imageType === 'svg') {
-      const result = await fetch(`twemoji/svg/${unified.toLowerCase()}.svg`);
-      if (result.status === 200) {
-        const text = await result.text();
-        await navigator.clipboard.writeText(text);
-      } else {
-        throw new ImageNotFoundError(unified, emojiSource, imageType);
-      }
-    }
-    if (imageType === 'png') {
-      const result = await fetch(`twemoji/72x72/${unified.toLowerCase()}.png`);
-      if (result.status === 200) {
-        const blob = await result.blob();
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [blob.type]: blob,
-          }),
-        ]);
-      } else {
-        throw new ImageNotFoundError(unified, emojiSource, imageType);
-      }
-    }
-  }
-  if (emojiSource === 'noto') {
-    if (imageType === 'svg') {
-      const result = await fetch(
-        `noto-emoji/svg/emoji_u${unified.toLowerCase()}.svg`,
-      );
-      if (result.status === 200) {
-        const text = await result.text();
-        await navigator.clipboard.writeText(text);
-      } else {
-        throw new ImageNotFoundError(unified, emojiSource, imageType);
-      }
-    }
-    if (imageType === 'png') {
-      const result = await fetch(
-        `noto-emoji/72/emoji_u${unified.toLowerCase()}.png`,
-      );
-      if (result.status === 200) {
-        const blob = await result.blob();
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            [blob.type]: blob,
-          }),
-        ]);
-      } else {
-        throw new ImageNotFoundError(unified, emojiSource, imageType);
-      }
-    }
+
+  const blob = fetchImage(unified, source, type);
+  const mimeType = type === 'svg' ? 'text/plain' : 'image/png';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ [mimeType]: blob })]);
+  } catch (error) {
+    // Prefer ImageNotFoundError over the generic clipboard error it causes.
+    await blob;
+    throw error;
   }
 };
 

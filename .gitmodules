@@ -1,6 +1,8 @@
 [submodule "twemoji"]
 	path = twemoji
-	url = https://github.com/twitter/twemoji.git
+	url = https://github.com/jdecked/twemoji.git
+	shallow = true
 [submodule "noto-emoji"]
 	path = noto-emoji
 	url = https://github.com/googlefonts/noto-emoji.git
+	shallow = true
