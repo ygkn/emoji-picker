@@ -3,19 +3,30 @@ name: code check
 on:
   push:
     branches: [main]
+  # No branch filter so that stacked PRs (whose base is not main) are checked too.
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-          cache: 'yarn'
-      - run: yarn install
-      - run: yarn run code-check
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn run lint
+      - run: yarn run type-check
+      - run: yarn vitest run
+      - run: yarn run build

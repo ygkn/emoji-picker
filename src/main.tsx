@@ -4,10 +4,15 @@ import { App } from './App';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (root === null) {
+  throw new Error('#root element not found');
+}
+
+ReactDOM.createRoot(root).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>
+  </React.StrictMode>,
 );
 
 registerSW();

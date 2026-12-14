@@ -1,16 +1,16 @@
 import {
   type ChangeEventHandler,
   type FC,
+  type MouseEventHandler,
   useCallback,
   useState,
-  MouseEventHandler,
 } from 'react';
 import {
   copyEmoji,
   display,
-  EmojiSource,
+  type EmojiSource,
   groupEmoji,
-  ImageType,
+  type ImageType,
   queryEmoji,
   randomEmoji,
 } from './emoji';
@@ -33,7 +33,7 @@ const useInputValue = <Value extends string>(
   initialValue: Value,
   options?: {
     checkable?: boolean;
-  }
+  },
 ): [Value, ChangeEventHandler<HTMLInputElement>] => {
   const [value, setValue] = useState<Value>(initialValue);
   const handleChange = useCallback<ChangeEventHandler<HTMLInputElement>>(
@@ -43,7 +43,7 @@ const useInputValue = <Value extends string>(
       }
       setValue(event.currentTarget.value as Value);
     },
-    [options]
+    [options],
   );
   return [value, handleChange];
 };
@@ -66,7 +66,7 @@ export const App: FC = () => {
         alert(
           `Copied ${display(unified)} as ${
             source !== 'unicode' ? `${source} ${imageType}` : 'text'
-          } to clipboard!`
+          } to clipboard!`,
         );
       } catch (e) {
         if (e instanceof Error) {
@@ -76,7 +76,7 @@ export const App: FC = () => {
         }
       }
     },
-    [source, imageType]
+    [source, imageType],
   );
 
   return (
@@ -93,7 +93,7 @@ export const App: FC = () => {
           name="query"
           value={query}
           onChange={handleChangeQuery}
-          className="input input-primary"
+          className="input input-primary w-full"
           placeholder={placeholder}
         />
       </label>
@@ -149,6 +149,7 @@ export const App: FC = () => {
                   <div className="flex flex-wrap gap-2">
                     {items.map((emoji) => (
                       <button
+                        type="button"
                         key={emoji.unified}
                         className="btn btn-sm"
                         onClick={handleClickEmoji}
@@ -162,7 +163,7 @@ export const App: FC = () => {
                 </div>
               ))}
             </details>
-          )
+          ),
         )}
       </div>
     </main>

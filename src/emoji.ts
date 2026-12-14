@@ -1,4 +1,4 @@
-import emojiJson, { Emoji } from 'emoji-datasource/emoji.json';
+import emojiJson, { type Emoji } from 'emoji-datasource/emoji.json';
 
 export type EmojiSource = 'unicode' | 'twemoji' | 'noto';
 export type ImageType = 'svg' | 'png';
@@ -6,7 +6,7 @@ export type ImageType = 'svg' | 'png';
 export class ImageNotFoundError extends Error {
   constructor(unified: string, source: EmojiSource, type: ImageType) {
     super(
-      `Image not found for emoji: ${display(unified)} from ${source} ${type}`
+      `Image not found for emoji: ${display(unified)} from ${source} ${type}`,
     );
   }
 }
@@ -21,11 +21,11 @@ export const queryEmoji = (query: string): Emoji[] =>
         (emoji: Emoji) =>
           display(emoji.unified) === query ||
           emoji.name.toLowerCase().includes(query) ||
-          emoji.short_names.some((name) => name.includes(query))
+          emoji.short_names.some((name) => name.includes(query)),
       );
 
 export const groupEmoji = (
-  emoji: Emoji[]
+  emoji: Emoji[],
 ): Map<Emoji['category'], Map<Emoji['subcategory'], Emoji[]>> =>
   emoji.reduce((accumulator, emoji) => {
     const category = accumulator.get(emoji.category);
@@ -42,13 +42,18 @@ export const groupEmoji = (
     return accumulator;
   }, new Map());
 
-export const randomEmoji = (): Emoji =>
-  emojiJson[Math.floor(Math.random() * emojiJson.length)]!;
+export const randomEmoji = (): Emoji => {
+  const emoji = emojiJson[Math.floor(Math.random() * emojiJson.length)];
+  if (emoji === undefined) {
+    throw new Error('emoji-datasource is empty');
+  }
+  return emoji;
+};
 
 export const copyEmoji = async (
   unified: Emoji['unified'],
   emojiSource: EmojiSource,
-  imageType: ImageType
+  imageType: ImageType,
 ) => {
   if (emojiSource === 'unicode') {
     await navigator.clipboard.writeText(display(unified));
@@ -80,7 +85,7 @@ export const copyEmoji = async (
   if (emojiSource === 'noto') {
     if (imageType === 'svg') {
       const result = await fetch(
-        `noto-emoji/svg/emoji_u${unified.toLowerCase()}.svg`
+        `noto-emoji/svg/emoji_u${unified.toLowerCase()}.svg`,
       );
       if (result.status === 200) {
         const text = await result.text();
@@ -91,7 +96,7 @@ export const copyEmoji = async (
     }
     if (imageType === 'png') {
       const result = await fetch(
-        `noto-emoji/72/emoji_u${unified.toLowerCase()}.png`
+        `noto-emoji/72/emoji_u${unified.toLowerCase()}.png`,
       );
       if (result.status === 200) {
         const blob = await result.blob();
@@ -108,17 +113,19 @@ export const copyEmoji = async (
 };
 
 if (import.meta.vitest) {
-  const { test, it, expect } = import.meta.vitest;
+  const { describe, it, expect } = import.meta.vitest;
 
-  test('display', () => {
+  describe('display', () => {
     it('should display emoji', () => {
       expect(display('1F914')).toBe('🤔');
       expect(display('1F97A')).toBe('🥺');
-      expect(display('1F468-200D-1F469-200D-1F467-200D-1F466')).toBe('👨‍👩‍👧‍👦');
+      expect(display('1F468-200D-1F469-200D-1F467-200D-1F466')).toBe(
+        '👨‍👩‍👧‍👦',
+      );
     });
   });
 
-  test('queryEmoji', () => {
+  describe('queryEmoji', () => {
     it('should query emoji', () => {
       expect(queryEmoji('thinking').map((emoji) => emoji.unified)).toEqual([
         '1F914',
@@ -126,7 +133,7 @@ if (import.meta.vitest) {
     });
   });
 
-  test('groupEmoji', () => {
+  describe('groupEmoji', () => {
     it('should group emoji', () => {
       const grouped = groupEmoji(emojiJson);
 
@@ -140,8 +147,8 @@ if (import.meta.vitest) {
           ?.every(
             (emoji) =>
               emoji.category === 'Smileys & Emotion' &&
-              emoji.subcategory === 'face-smiling'
-          )
+              emoji.subcategory === 'face-smiling',
+          ),
       ).toBe(true);
     });
   });
