@@ -1,13 +1,52 @@
+import { readFile } from 'node:fs/promises';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 
 const base = '/emoji-picker/';
+
+/**
+ * emoji-datasource ships ~1.5 MB of JSON, mostly sprite-sheet coordinates and
+ * skin-tone variations the app does not use. Keep only the fields declared in
+ * src/emoji-json.d.ts so the bundle (and the PWA precache) stays small.
+ */
+const slimEmojiData = (): Plugin => {
+  const fields = [
+    'name',
+    'unified',
+    'non_qualified',
+    'short_name',
+    'short_names',
+    'text',
+    'texts',
+    'category',
+    'subcategory',
+    'sort_order',
+  ];
+  return {
+    name: 'slim-emoji-data',
+    enforce: 'pre',
+    async load(id) {
+      if (!id.endsWith('/emoji-datasource/emoji.json')) {
+        return null;
+      }
+      const emoji: Record<string, unknown>[] = JSON.parse(
+        await readFile(id, 'utf8'),
+      );
+      return JSON.stringify(
+        emoji.map((item) =>
+          Object.fromEntries(fields.map((field) => [field, item[field]])),
+        ),
+      );
+    },
+  };
+};
 
 export default defineConfig({
   base,
   plugins: [
+    slimEmojiData(),
     react(),
     tailwindcss(),
     VitePWA({

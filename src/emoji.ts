@@ -21,15 +21,25 @@ export class ImageNotFoundError extends Error {
 export const display = (emoji: Emoji['unified']): string =>
   String.fromCodePoint(...emoji.split('-').map((code) => parseInt(code, 16)));
 
-export const queryEmoji = (query: string): Emoji[] =>
-  query === ''
-    ? emojiJson
-    : emojiJson.filter(
-        (emoji: Emoji) =>
-          display(emoji.unified) === query ||
-          emoji.name.toLowerCase().includes(query) ||
-          emoji.short_names.some((name) => name.includes(query)),
-      );
+const sortedEmoji: Emoji[] = emojiJson.toSorted(
+  (a, b) => a.sort_order - b.sort_order,
+);
+
+/** Matches emoji by the character itself, its name or any short name. */
+export const queryEmoji = (rawQuery: string): Emoji[] => {
+  const query = rawQuery.trim().toLowerCase();
+  if (query === '') {
+    return sortedEmoji;
+  }
+  return sortedEmoji.filter(
+    (emoji) =>
+      display(emoji.unified) === query ||
+      (emoji.non_qualified !== null &&
+        display(emoji.non_qualified) === query) ||
+      emoji.name.toLowerCase().includes(query) ||
+      emoji.short_names.some((name) => name.includes(query)),
+  );
+};
 
 export const groupEmoji = (
   emoji: Emoji[],
@@ -125,6 +135,25 @@ if (import.meta.vitest) {
       expect(queryEmoji('thinking').map((emoji) => emoji.unified)).toEqual([
         '1F914',
       ]);
+    });
+
+    it('should ignore case and surrounding spaces', () => {
+      expect(queryEmoji('  Thinking ').map((emoji) => emoji.unified)).toEqual([
+        '1F914',
+      ]);
+    });
+
+    it('should match the emoji itself, with or without FE0F', () => {
+      expect(queryEmoji('❤️').map((emoji) => emoji.unified)).toEqual([
+        '2764-FE0F',
+      ]);
+      expect(queryEmoji('❤').map((emoji) => emoji.unified)).toEqual([
+        '2764-FE0F',
+      ]);
+    });
+
+    it('should return emoji in Unicode order', () => {
+      expect(queryEmoji('')[0]?.category).toBe('Smileys & Emotion');
     });
   });
 
