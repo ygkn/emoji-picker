@@ -25,7 +25,8 @@
 
 ### Requirements
 
-- **Node.js** - the version in [`.node-version`](.node-version) (npm is bundled)
+- **Node.js** - the version in [`.node-version`](.node-version)
+- **pnpm** - the version in `packageManager` of [`package.json`](package.json)
 
 ### Installation
 
@@ -34,17 +35,17 @@ This repository uses git submodules for emoji images. Clone with `--recursive`, 
 ```sh
 git clone --recursive https://github.com/ygkn/emoji-picker.git
 cd emoji-picker
-npm ci
+pnpm install
 ```
 
 ### Scripts
 
-| Command              | Description                                      |
-| -------------------- | ------------------------------------------------ |
-| `npm run dev`        | Start the dev server                             |
-| `npm test`           | Run tests in watch mode                          |
-| `npm run fix`        | Format and auto-fix lint issues (Biome)          |
-| `npm run code-check` | Everything CI runs: lint, type-check, test, build |
+| Command           | Description                                       |
+| ----------------- | ------------------------------------------------- |
+| `pnpm dev`        | Start the dev server                              |
+| `pnpm test`       | Run tests in watch mode                           |
+| `pnpm fix`        | Format and auto-fix lint issues (Biome)           |
+| `pnpm code-check` | Everything CI runs: lint, type-check, test, build |
 
 ### Maintenance
 
