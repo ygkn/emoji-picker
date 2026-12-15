@@ -1,6 +1,7 @@
 {
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -9,7 +10,7 @@
     "lint": "biome ci .",
     "fix": "biome check --write .",
     "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "code-check": "npm run lint && npm run type-check && vitest run && npm run build"
+    "code-check": "pnpm run lint && pnpm run type-check && vitest run && pnpm run build"
   },
   "dependencies": {
     "daisyui": "5.8.3",
