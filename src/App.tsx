@@ -166,6 +166,23 @@ export const App: FC = () => {
           ),
         )}
       </div>
+      <footer className="text-sm text-base-content/70 text-center">
+        <p>
+          Emoji data from{' '}
+          <a className="link" href="https://github.com/iamcal/emoji-data">
+            emoji-data
+          </a>
+          . Images from{' '}
+          <a className="link" href="https://github.com/jdecked/twemoji">
+            Twemoji
+          </a>{' '}
+          (CC-BY 4.0) and{' '}
+          <a className="link" href="https://github.com/googlefonts/noto-emoji">
+            Noto Emoji
+          </a>{' '}
+          (Apache 2.0).
+        </p>
+      </footer>
     </main>
   );
 };
